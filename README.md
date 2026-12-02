@@ -27,11 +27,11 @@ Because of the complexity of the project and its wide range of possible hardware
 - Read the complete [contribution guide](CONTRIBUTING.md) before submitting a report or change.
 - Review the proposed [local JPL kernel ephemeris server](docs/LOCAL_EPHEMERIS_SERVER.md), designed to provide a Horizons-compatible fallback and offline ephemerides.
 
-## Current version: 3.3
+## Current version: 3.4
 
-DriverDish 3.3 adds the Q37 two-dimensional pointing-correction model, SkyDip measurements, improved signal-search and weather logging, while retaining integrated ephemerides, antenna control, pass planning, RA/Dec tracking, pointing calibration, and antenna-performance analysis.
+DriverDish 3.4 adds offline JPL/NAIF ephemerides for the Sun and Moon, occultation information in Passes, radiometer integration, horizontal and vertical DriftScan models, and smooth interpolated target positions for the continuous tracking of [ControllerDish firmware 6.x](https://github.com/EA3HMJ-Tracking-Software-Suite/ControllerDish#firmware-6x---controllerdishtrack).
 
-[Download DriverDish 3.3](https://github.com/EA3HMJ-Tracking-Software-Suite/DriverDish/releases/tag/3.3)
+[Download DriverDish 3.4](https://github.com/EA3HMJ-Tracking-Software-Suite/DriverDish/releases/tag/3.4.4280)
 
 ## ControllerDish compatibility
 
@@ -47,6 +47,9 @@ Earlier ControllerDish firmware versions use the previous communication protocol
 
 See the [ControllerDish releases](https://github.com/EA3HMJ-Tracking-Software-Suite/ControllerDish/releases/latest) for the current compatible firmware packages.
 
+> [!TIP]
+> **Recommended: ControllerDish firmware 6.x.** DriverDish keeps sending the target position every 0.5 s, exactly as before, and firmware 6.x turns those writes into continuous tracking with errors in the thousandths of a degree. DriverDish 3.4 sends interpolated positions, so the controller receives a smooth trajectory instead of steps from the ephemeris table. No DriverDish setting has to change. After updating the firmware, tune each axis with ControllerDishTool as described in the [ControllerDish README](https://github.com/EA3HMJ-Tracking-Software-Suite/ControllerDish#firmware-6x---controllerdishtrack).
+
 ## Quick start
 
 1. Install the latest DriverDish release and the matching ControllerDish firmware.
@@ -61,6 +64,23 @@ See the [ControllerDish releases](https://github.com/EA3HMJ-Tracking-Software-Su
 > Automatic correction, Heatmap, Drift Scan, SkyDip, and ON/OFF observations move the antenna automatically. Verify mechanical limits, clearance, emergency-stop access, and valid position feedback before starting them.
 
 ## Main features
+
+### Smooth tracking with ControllerDish 6.x - new in 3.4
+
+- Interpolates azimuth and elevation between ephemeris points, handling the 0/360 degree azimuth wrap, so the position sent to the controller follows the target smoothly instead of jumping one or two table steps.
+- Keeps the position updates continuous: the next ephemeris block is requested well before the current one runs out.
+- Works with every ControllerDish firmware 4.x and later; with firmware 6.x the controller follows the target continuously.
+
+### Offline ephemerides and occultations - new in 3.4
+
+- Offline JPL/NAIF kernel ephemerides for the Sun and Moon, selectable in Targets as **Local kernels**, with validation of kernel format, bodies and time coverage, and warnings before Earth-orientation kernels expire.
+- Occultation information from Horizons for each ephemeris point, shown as shaded intervals in the 24-hour elevation chart of Passes.
+
+### Radiometer integration - new in 3.4
+
+- Radiometer tracking option in the Radio form, sending either the Doppler drift or the Doppler-corrected RX frequency.
+- The radiometer and SigDigger are accepted as signal sources by DriftScan, Heatmap, Search SN, automatic correction and SkyDip, as well as SpectraVue.
+- Horizontal and vertical DriftScan models.
 
 ### Q37 pointing model and correction workflows - new in 3.3
 
@@ -193,6 +213,7 @@ The following documents describe installation, configuration, and specialist wor
 | **3.1** | Target-pass window, azimuth-error analysis, Drift Scan, real HPBW measurement, and general optimizations |
 | **3.2** | RA/Dec fixed-source tracking, flexible coordinate input, source catalogs, high-precision astrometric corrections, and weather-based refraction correction |
 | **3.3** | Q37 two-dimensional pointing model, SkyDip measurements, azimuth signal search, WX logging with Open-Meteo fallback, and reliability fixes |
+| **3.4** | Offline JPL/NAIF ephemerides for the Sun and Moon, occultations in Passes, radiometer integration, horizontal and vertical DriftScan models, interpolated target positions for ControllerDish 6.x, update channels for stable and preview releases, and reliability fixes (Heatmap, Search SN, Telnet server, WX log) |
 
 ## Experience required
 
